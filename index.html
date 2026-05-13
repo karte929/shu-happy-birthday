@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1991.05.14 - 给舒舒的存档</title>
+    <style>
+        :root { --bg: #f4f1ea; --text: #5a5a5a; --accent: #d4a373; --light-accent: #e9edc9; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: var(--bg); color: var(--text); font-family: "PingFang SC", "Hiragino Sans GB", sans-serif; overflow: hidden; }
+        
+        .stage { position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.8s ease; }
+        .stage.active { opacity: 1; pointer-events: auto; }
+
+        .card { width: 100%; max-width: 350px; background: #fff; padding: 30px; border-radius: 2px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center; }
+        .title { font-size: 1.1rem; font-weight: bold; letter-spacing: 2px; margin-bottom: 15px; color: var(--accent); }
+        .desc { font-size: 0.9rem; line-height: 1.8; margin-bottom: 25px; color: #888; }
+        
+        /* 关卡1: 调音 */
+        .slider { width: 100%; -webkit-appearance: none; height: 2px; background: #ddd; outline: none; margin: 20px 0; }
+        .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; background: var(--accent); border-radius: 50%; cursor: pointer; }
+
+        /* 关卡2: 连线 */
+        .pulse { width: 60px; height: 60px; background: var(--light-accent); border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; cursor: pointer; animation: pulse-ani 2s infinite; }
+        @keyframes pulse-ani { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(233, 237, 201, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(233, 237, 201, 0); } 100% { transform: scale(0.95); } }
+
+        /* 关卡4: 平行 */
+        .line-box { width: 100%; height: 60px; position: relative; margin: 20px 0; }
+        .line { width: 0%; height: 1px; background: var(--accent); position: absolute; transition: width 2s ease; }
+
+        /* 按钮 */
+        .btn { border: none; background: var(--accent); color: #fff; padding: 12px 25px; font-size: 0.85rem; letter-spacing: 1px; cursor: pointer; margin-top: 10px; opacity: 0; pointer-events: none; transition: 0.5s; }
+        .btn.show { opacity: 1; pointer-events: auto; }
+
+        /* 最后一关: 信件 */
+        #stage5 { overflow-y: auto; display: block; background: #fff; padding: 60px 25px; }
+        .letter { max-width: 500px; margin: 0 auto; line-height: 2.2; color: #666; white-space: pre-wrap; text-align: justify; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgm" loop><source src="bgm.mp3" type="audio/mpeg"></audio>
+
+    <!-- 0. 开启 -->
+    <div id="stage0" class="stage active">
+        <div class="card">
+            <div class="title">1991.05.14 / 09:45</div>
+            <div class="desc">在这个时刻诞生的频率，<br>在四年前，照亮了一个没有窗户的房间。</div>
+            <button class="btn show" onclick="start()">开启 4 年的存档</button>
+        </div>
+    </div>
+
+    <!-- 1. 频率 (BPM) -->
+    <div id="stage1" class="stage">
+        <div class="card">
+            <div class="title">第1章：同步</div>
+            <div class="desc">那是故事开始的旋律。<br>请调准你最熟悉的 80 BPM。</div>
+            <input type="range" min="40" max="120" value="40" class="slider" oninput="tune(this.value)">
+            <p id="bpmText" style="font-size:0.8rem">40 BPM</p >
+            <button id="btn1" class="btn" onclick="next(1)">频率一致</button>
+        </div>
+    </div>
+
+    <!-- 2. 桥梁 (互动) -->
+    <div id="stage2" class="stage">
+        <div class="card">
+            <div class="title">第2章：传递</div>
+            <div class="desc">信任是跨越孤岛的桥梁。<br>点击中心，发射此时此刻的信号。</div>
+            <div class="pulse" onclick="send()">✉</div>
+            <p id="sendText" style="font-size:0.8rem; margin-top:10px;">点击 5 次连接</p >
+            <button id="btn2" class="btn" onclick="next(2)">信号已送达</button>
+        </div>
+    </div>
+
+    <!-- 3. 记忆 (收集) -->
+    <div id="stage3" class="stage">
+        <div class="card">
+            <div class="title">第3章：存档</div>
+            <div class="desc">那些旅行、秘密和礼物，<br>都被妥善存放在了时间里。</div>
+            <div style="font-size: 1.5rem; letter-spacing: 10px; margin: 20px 0;">🔓 🎹 🎁 ☕</div>
+            <button class="btn show" onclick="next(3)">查看存档</button>
+        </div>
+    </div>
+
+    <!-- 4. 潮汐 (接受) -->
+    <div id="stage4" class="stage">
+        <div class="card">
+            <div class="title">第4章：平行</div>
+            <div class="desc">轨迹总会顺着潮汐分岔，<br>但即便不再同行，我们也都在发光。</div>
+            <div class="line-box">
+                <div id="l1" class="line" style="top:20px;"></div>
+                <div id="l2" class="line" style="top:45px;"></div>
+            </div>
+            <button class="btn show" onclick="drift()">顺应水流</button>
+            <button id="btn4" class="btn" onclick="next(4)">最后的话</button>
+        </div>
+    </div>
+
+    <!-- 5. 信件 -->
+    <div id="stage5" class="stage">
+        <div class="letter">
+舒舒，我的最最最好朋友：
+
+写这封信之前我犹豫了很久，怕在每个人都匆匆忙忙的时代，突然的联络会变成一种打扰。趁你生日之际，相识四年的情分，还是想认真地将所思所想封存在文字里送给你。
+
+我们从最初的无话不谈，到如今因为生活的压力和各自的奔波而渐行渐远，这趋势或许是成年人友谊的一种常态。我知道你现在的身份更多了，要支撑起一个家庭，要面对很多琐碎的压力。金牛座的你总是很坚韧，但我深感背后您一定也有苦恼失望沮丧麻木的时候。
+
+作为一个心思比较细腻的小I人，所以更懂得这种“疏离”背后的重量。不想干扰你现有的平静，在人海长廊中过客匆匆与你相遇，这世界有你是一件很珍贵的事。
+
+现在的我们就像两条平行的线，交集变少。但我始终在你的人群里敞开着一扇门，等你在想逃避现实的繁杂难事琐碎坏绪时进来。我会一直留存“我知道你过得好，就足够了”的念想，在远方望着好朋友的你出神。
+
+谢谢你出现在我不切实际充满幻想的雾霾世界里，打着一束光照着我前进。
+
+                                你的好朋友
+                                2026年5月14日
+        </div>
+    </div>
+
+    <script>
+        function start() { document.getElementById('bgm').play(); next(0); }
+        function next(n) {
+            document.getElementById('stage'+n).classList.remove('active');
+            document.getElementById('stage'+(n+1)).classList.add('active');
+        }
+        function tune(v) {
+            document.getElementById('bpmText').innerText = v + ' BPM';
+            if(v == 80) document.getElementById('btn1').classList.add('show');
+        }
+        let count = 0;
+        function send() {
+            count++;
+            document.getElementById('sendText').innerText = '连接中... ' + (count*20) + '%';
+            if(count>=5) document.getElementById('btn2').classList.add('show');
+        }
+        function drift() {
+            document.getElementById('l1').style.width = '100%';
+            document.getElementById('l2').style.width = '100%';
+            document.getElementById('l2').style.transform = 'translateY(15px)';
+            document.getElementById('btn4').classList.add('show');
+        }
+    </script>
+</body>
+</html>
